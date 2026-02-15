@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>你是我的什么？</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 60px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            color: #2d3436;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #636e72;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 80%;
+            max-width: 400px;
+            margin-bottom: 30px;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #2d3436;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #e17055;
+        }
+
+        button#queryBtn {
+            padding: 12px 30px;
+            background-color: #e17055;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button#queryBtn:hover {
+            background-color: #d35400;
+        }
+
+        #progressContainer {
+            width: 80%;
+            max-width: 400px;
+            height: 20px;
+            background-color: #ddd;
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+            display: none;
+        }
+
+        #progressBar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #fdcb6e, #e17055);
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        #statusText {
+            margin-top: 10px;
+            color: #2d3436;
+            font-weight: bold;
+            display: none;
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d3436;
+            text-align: center;
+            display: none;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* 彩带动画 */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>你是我的什么？</h1>
+    <p class="subtitle">输入两个人名，自动分析关系</p>
+
+    <div class="input-group">
+        <div class="input-row">
+            <span class="label">我：</span>
+            <input type="text" id="meInput" placeholder="输入名字">
+        </div>
+        <div class="input-row">
+            <span class="label">你：</span>
+            <input type="text" id="youInput" placeholder="输入名字">
+        </div>
+    </div>
+
+    <button id="queryBtn">查询关系</button>
+
+    <div id="progressContainer">
+        <div id="progressBar"></div>
+    </div>
+    <div id="statusText">正在查询中....</div>
+
+    <div id="result">柚鱼是柿子的小狗</div>
+
+    <script>
+        document.getElementById('queryBtn').addEventListener('click', function() {
+            // 强制设置输入框内容
+            document.getElementById('meInput').value = '柚鱼';
+            document.getElementById('youInput').value = '柿子';
+
+            // 显示进度条和状态
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const statusText = document.getElementById('statusText');
+            const result = document.getElementById('result');
+
+            progressContainer.style.display = 'block';
+            statusText.style.display = 'block';
+            result.style.display = 'none';
+
+            // 模拟5秒进度
+            let width = 0;
+            const duration = 5000; // 5秒
+            const interval = 50; // 每50ms更新一次
+            const steps = duration / interval;
+            const increment = 100 / steps;
+
+            const timer = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(timer);
+                    // 隐藏进度
+                    progressContainer.style.display = 'none';
+                    statusText.style.display = 'none';
+                    // 显示结果
+                    result.style.display = 'block';
+                    // 启动彩带动画
+                    createConfetti();
+                } else {
+                    width += increment;
+                    progressBar.style.width = width + '%';
+                }
+            }, interval);
+        });
+
+        function createConfetti() {
+            const colors = ['#ff9ff3', '#f368e0', '#ff6b6b', '#ffa502', '#1dd1a1', '#70a1ff', '#54a0ff'];
+            const container = document.body;
+            const count = 150;
+
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                confetti.style.height = confetti.style.width;
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                container.appendChild(confetti);
+
+                // 动画下落
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 50}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 3000 + 2000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+                });
+
+                // 移除元素防止内存泄漏
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+    </script>
+
+</body>
+</html>
+
+
